@@ -32,3 +32,12 @@ avattuna teksti ja kuvat näkyvät, mutta fontit, mobiilivalikko ja lomakkeen ta
 - `MATERIAALIMUISTIO.md` – lähteet, kuvat ja käyttöoikeudet, puuttuvat tiedot
 
 Riippuvuudet: Vite, TypeScript ja kaksi fonttipakettia (@fontsource). Ei UI-kirjastoa.
+
+## Julkaisu GitHub Pagesiin
+
+`.github/workflows/pages.yml` buildaa sivun ja julkaisee sen jokaisesta `main`-haaran pushista.
+Pagesin buildissa polut kirjoitetaan alipolkuun `/kaijasivusto/` (ympäristömuuttuja `BASE_PATH`).
+Sivulla on `noindex`, joten hakukoneet eivät indeksoi luonnosta.
+
+Käyttöönotto kerran: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+Osoite: https://aatosniinikoski-cloud.github.io/kaijasivusto/
