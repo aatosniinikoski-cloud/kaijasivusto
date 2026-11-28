@@ -1,0 +1,516 @@
+/* Kaija Rintala-Paasonen – etusivuluonnos
+   Suunnittelupäätökset: ks. DESIGN.md */
+
+:root {
+  /* Nykypäivä: paperi ja muste */
+  --paperi: #f6f1e6;
+  --paperi-2: #ede3d2;
+  --muste: #221e1a;
+  --muste-2: #57504a;
+  --koralli: #7d3d20;        /* kuparinruskea triptyykin kehyksestä; toimintakehote ja linkit */
+  --koralli-tumma: #6c3218;
+  --viiva: #d7ccbb;
+  --hero-1: #f2e7d4;          /* pellava */
+  --hero-2: #e7d5b8;          /* lämmin hiekka */
+  --kipina-1: #fff1cf;        /* kipinän ydin */
+  --kipina-2: #e3a24f;        /* palava viiva */
+
+  /* Menneisyys: savu, luu ja hiillos */
+  --savu: #221912;           /* lämmin tumma ruskea */
+  --savu-2: #3a2a1c;
+  --luu: #f3ebd9;            /* puukuvituksen vaalea */
+  --luu-2: #c6b796;
+  --hiillos: #d2ad6e;        /* metsän valo triptyykistä; korostus tummalla */
+
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+
+  --step-0: 1.125rem;   /* 18 px leipäteksti */
+  --step-1: 1.375rem;
+  --step-2: clamp(1.6rem, 1.2rem + 1.4vw, 2rem);
+  --step-3: clamp(2.2rem, 1.4rem + 3.2vw, 3.4rem);
+  --step-4: clamp(2.75rem, 1.6rem + 3.6vw, 4.35rem);
+
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --max: 72rem;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --header-h: 4.25rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paperi);
+  color: var(--muste);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-variant-numeric: lining-nums;
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a { color: var(--koralli); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { color: var(--koralli-tumma); text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--koralli);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.story :focus-visible { outline-color: var(--hiillos); }
+
+.skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--muste); color: var(--paperi);
+  padding: .6rem 1rem; border-radius: 4px;
+}
+.skip:focus { top: 1rem; color: var(--paperi); }
+
+/* ---------- Painikkeet ---------- */
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3rem;
+  padding: .7rem 1.6rem;
+  background: var(--koralli);
+  color: #fff;
+  font: 700 1.0625rem/1.2 var(--sans);
+  letter-spacing: .01em;
+  text-decoration: none;
+  border: 0; border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease-out;
+}
+.button:hover { background: var(--koralli-tumma); color: #fff; }
+.button:active { transform: scale(.98); }
+.button--small { min-height: 2.75rem; padding: .5rem 1.1rem; font-size: 1rem; }
+.button--full { width: 100%; }
+
+.text-link { font-weight: 700; }
+
+/* ---------- Ylätunniste ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--hero-1) 94%, transparent);
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms ease;
+}
+.site-header.is-scrolled { border-bottom-color: var(--viiva); }
+@supports (backdrop-filter: blur(1px)) {
+  .site-header { backdrop-filter: blur(6px); }
+}
+
+.site-header__inner {
+  max-width: var(--max); margin: 0 auto;
+  min-height: var(--header-h);
+  padding: .5rem var(--gutter);
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+}
+
+.brand { display: flex; flex-direction: column; text-decoration: none; color: var(--muste); line-height: 1.15; }
+.brand:hover { color: var(--muste); }
+.brand__name { font-family: var(--serif); font-size: 1.25rem; font-weight: 500; }
+.brand__role { font-size: .9375rem; color: var(--muste-2); }
+
+.main-nav { display: flex; align-items: center; gap: 2rem; }
+.main-nav ul { list-style: none; display: flex; gap: 1.6rem; margin: 0; padding: 0; }
+.main-nav ul a { color: var(--muste); text-decoration: none; font-size: 1rem; padding: .5rem 0; }
+.main-nav ul a:hover { color: var(--koralli); text-decoration: underline; }
+
+.menu-toggle { display: none; }
+
+@media (max-width: 899px) {
+  /* Ilman JavaScriptiä valikko näkyy tavallisena listana otsakkeen alla */
+  .site-header { position: static; }
+  .js .site-header { position: sticky; }
+  .site-header__inner { flex-wrap: wrap; }
+  .main-nav { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 1rem; padding-bottom: 1rem; }
+  .main-nav ul { flex-direction: column; gap: 0; }
+  .main-nav ul a { display: block; padding: .8rem 0; font-size: 1.125rem; border-bottom: 1px solid var(--viiva); }
+  .main-nav .button { align-self: flex-start; }
+
+  .js .site-header__inner { flex-wrap: nowrap; }
+  .js .menu-toggle {
+    display: inline-flex; align-items: center; gap: .6rem;
+    min-height: 2.75rem; padding: .4rem .9rem;
+    background: transparent; color: var(--muste);
+    border: 1px solid var(--muste); border-radius: 3px;
+    font: 700 1rem var(--sans); cursor: pointer;
+  }
+  .menu-toggle__bars, .menu-toggle__bars::before, .menu-toggle__bars::after {
+    display: block; width: 1.1rem; height: 2px; background: currentColor;
+    transition: transform 200ms var(--ease-out), background-color 150ms ease;
+  }
+  .menu-toggle__bars { position: relative; }
+  .menu-toggle__bars::before, .menu-toggle__bars::after { content: ""; position: absolute; left: 0; }
+  .menu-toggle__bars::before { top: -6px; }
+  .menu-toggle__bars::after { top: 6px; }
+  .menu-toggle[aria-expanded="true"] .menu-toggle__bars { background: transparent; }
+  .menu-toggle[aria-expanded="true"] .menu-toggle__bars::before { transform: translateY(6px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .menu-toggle__bars::after { transform: translateY(-6px) rotate(-45deg); }
+
+  .js .main-nav {
+    position: absolute; left: 0; right: 0; top: 100%;
+    padding: .5rem var(--gutter) 1.5rem;
+    background: var(--hero-1);
+    border-bottom: 1px solid var(--viiva);
+    box-shadow: 0 1rem 1.5rem -1rem rgb(27 23 19 / .25);
+    visibility: hidden; opacity: 0; transform: translateY(-.5rem);
+    transition: opacity 150ms ease-in, transform 150ms ease-in, visibility 0s linear 150ms;
+  }
+  .js .main-nav.is-open {
+    visibility: visible; opacity: 1; transform: none;
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s;
+  }
+}
+
+/* ---------- 1. Aloitus ---------- */
+/* Lämmin pellavanvärinen pohja: kevyt metsänvalo kuvan takana ja hienojakoinen paperin rae */
+.hero {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(55% 65% at 80% 38%, rgb(214 168 98 / .32), transparent 72%),
+    radial-gradient(70% 60% at 0% 100%, rgb(138 69 39 / .08), transparent 70%),
+    linear-gradient(165deg, var(--hero-1) 0%, var(--hero-2) 100%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: .16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero__inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) 0;
+  display: grid; column-gap: clamp(2rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "text" "photo" "lineage";
+}
+.hero__text { grid-area: text; }
+.hero__photo { grid-area: photo; }
+.lineage { grid-area: lineage; }
+
+@media (min-width: 900px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 23.75rem);
+    grid-template-areas: "text photo" "lineage lineage";
+    align-items: center;
+  }
+}
+
+.nowrap { white-space: nowrap; }
+.year { font-family: var(--serif); font-variant-numeric: lining-nums; font-size: 1.08em; }
+.hero h1 { display: flex; flex-direction: column; gap: .3em; }
+.hero__name { font-size: var(--step-4); letter-spacing: -.015em; line-height: 1; }
+.hero__role { font-size: var(--step-2); font-style: italic; color: var(--koralli); }
+
+.hero__lead { font-size: var(--step-1); line-height: 1.5; max-width: 34em; margin-top: 2rem; }
+.hero__lead strong { font-weight: 700; }
+
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: 2rem; }
+.hero__secondary { font-weight: 700; padding: .5rem 0; }
+.hero__note { margin-top: 1rem; font-size: 1rem; color: var(--muste-2); }
+
+/* Kuva: enintään alkuperäinen 452 px, ohut kuparinen viiva taustalla kuin vedos paperilla */
+.hero__photo {
+  position: relative;
+  margin: 2.75rem 0 0;
+  width: min(80vw, 21rem);
+  justify-self: center;
+}
+.hero__photo::before {
+  content: ""; position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem;
+  border: 1px solid var(--koralli);
+  border-radius: 2px;
+}
+.hero__photo img {
+  position: relative;
+  width: 100%; aspect-ratio: 452 / 678;
+  border-radius: 2px;
+  box-shadow: 0 1.5rem 3rem -1.75rem rgb(34 25 18 / .55);
+}
+@media (min-width: 600px) { .hero__photo { width: 21.25rem; } }
+@media (min-width: 900px) { .hero__photo { width: 100%; margin: 0; justify-self: end; } }
+
+/* Sukupolvilinja: suora viiva pisteiden välillä. Palava kipinä kulkee sen läpi (main.ts),
+   ja jokainen piste syttyy hehkumaan, kun kipinä saavuttaa sen. */
+.lineage {
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+  padding: 2rem 0 clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid rgb(138 69 39 / .25);
+}
+.lineage__title { font-size: var(--step-1); font-style: italic; margin-bottom: 1.5rem; }
+.lineage__line { position: relative; margin-bottom: 1.5rem; }
+.lineage__list { list-style: none; margin: 0; padding: 0; position: relative; }
+.lineage__list li { position: relative; padding: 0 0 1.4rem 1.75rem; display: flex; flex-direction: column; }
+.lineage__list li:last-child { padding-bottom: 0; }
+.lineage__when { font: italic 1rem/1.4 var(--serif); font-variant-numeric: lining-nums; color: var(--muste-2); }
+.lineage__what { font-family: var(--serif); font-size: 1.2rem; line-height: 1.3; }
+.lineage__link { font-weight: 700; }
+
+.lineage__dot {
+  position: absolute; left: 0; top: .45rem; z-index: 2;
+  width: .65rem; height: .65rem; border-radius: 50%;
+  background: var(--savu);
+}
+.lineage__list li:last-child .lineage__dot { background: var(--koralli); }
+
+/* Pohjaviiva: pystyssä mobiilissa ensimmäisestä pisteestä viimeiseen (JS tarkentaa pituuden) */
+.lineage__track {
+  position: absolute; z-index: 1; overflow: hidden;
+  left: calc(.325rem - .5px); top: .775rem; bottom: 2.6rem; width: 1px;
+  background: linear-gradient(var(--savu), var(--koralli));
+}
+.lineage__fuse {
+  position: absolute; inset: 0;
+  background: linear-gradient(var(--koralli), var(--kipina-2));
+  opacity: 0;
+}
+.lineage__spark {
+  position: absolute; z-index: 3; left: calc(.325rem - 4px); top: calc(.775rem - 4px);
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--kipina-1);
+  box-shadow: 0 0 6px 2px rgb(255 196 110 / .9), 0 0 16px 6px rgb(214 120 52 / .45);
+  opacity: 0; pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .lineage__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .lineage__list li { padding: 1.1rem 0 0 1.5rem; }
+  .lineage__dot { top: 0; }
+  .lineage__track {
+    left: .325rem; right: 0; top: calc(.325rem - .5px); bottom: auto;
+    width: auto; height: 1px;
+    background: linear-gradient(90deg, var(--savu), var(--koralli));
+  }
+  .lineage__fuse { background: linear-gradient(90deg, var(--koralli), var(--kipina-2)); }
+  .lineage__spark { top: calc(.325rem - 4px); }
+}
+
+/* ---------- 2–3. Suvun tarina ---------- */
+.story {
+  background: var(--savu);
+  color: var(--luu);
+  position: relative;
+  /* Kevyt vinjetti antaa tuvan hämärän tunnun ilman koristehehkuja */
+  background-image: radial-gradient(110% 90% at 85% 10%, var(--savu-2) 0%, var(--savu) 65%);
+}
+.story a { color: var(--hiillos); }
+.story__inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: clamp(4rem, 9vw, 7.5rem) var(--gutter);
+  display: grid; gap: clamp(2.5rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .story__inner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+
+.story h2 { font-size: var(--step-3); font-style: italic; margin-bottom: 1.5rem; color: var(--luu); }
+.story__lead { font-size: var(--step-1); line-height: 1.5; }
+.story__text p { max-width: 30em; }
+.story__text p:last-child { margin-bottom: 0; }
+
+.archive { margin: 0; width: 100%; max-width: 640px; justify-self: center; }
+.archive picture {
+  display: block;
+  padding: clamp(.5rem, 1.2vw, .9rem);
+  background: var(--savu-2);
+  border: 1px solid rgb(210 173 110 / .35);
+}
+.archive img { width: 100%; }
+.archive figcaption { margin-top: .9rem; font: italic 1.05rem/1.4 var(--serif); color: var(--luu-2); }
+
+/* ---------- 4. Minusta ---------- */
+.about__inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: clamp(4rem, 8vw, 7rem) var(--gutter);
+  display: grid; gap: 1.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "photo" "text";
+}
+.about__title { grid-area: title; font-size: var(--step-3); }
+.about__photo { grid-area: photo; margin: 0; width: min(100%, 28rem); }
+.about__text { grid-area: text; }
+.about__photo img {
+  width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%;
+  border-radius: 2px;
+  box-shadow: 0 1.5rem 3rem -1.75rem rgb(34 25 18 / .5);
+}
+@media (min-width: 700px) {
+  .about__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "photo title" "photo text";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .about__photo { width: 100%; max-width: 26rem; }
+  .about__title { padding-top: clamp(.5rem, 3vw, 3rem); }
+}
+.about__first { font-size: var(--step-1); line-height: 1.5; }
+.about__text p { max-width: 34em; }
+
+/* ---------- 5. Palvelut ---------- */
+.services { background: var(--paperi-2); }
+.services__inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: clamp(4rem, 8vw, 7rem) var(--gutter);
+}
+.services h2 { font-size: var(--step-3); margin-bottom: clamp(2rem, 4vw, 3rem); }
+
+.service-main {
+  display: grid; gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--viiva);
+}
+@media (min-width: 900px) {
+  .service-main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4rem; }
+}
+.service-main h3 { font-size: var(--step-2); margin-bottom: 1rem; color: var(--koralli-tumma); }
+.service-main__head p { font-size: var(--step-1); line-height: 1.5; }
+
+.audiences { margin: 0; display: grid; gap: 0; }
+.audiences > div { padding: 1.1rem 0; border-top: 1px solid var(--viiva); }
+.audiences > div:first-child { border-top: 0; padding-top: 0; }
+@media (min-width: 900px) { .audiences > div:first-child { padding-top: .35rem; } }
+.audiences dt { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; margin-bottom: .25rem; }
+.audiences dd { margin: 0; color: var(--muste-2); }
+
+.service-list { padding-top: clamp(2.5rem, 5vw, 4rem); }
+.service-list__title { font-size: var(--step-1); font-style: italic; margin-bottom: 1.5rem; }
+.service-list ul {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 2rem 3rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 700px) { .service-list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.service-list h4 { font-size: 1.3rem; font-weight: 500; margin-bottom: .4rem; }
+.service-list p { margin: 0; color: var(--muste-2); max-width: 32em; }
+.service-list__group { padding-left: 1rem; border-left: 2px solid var(--viiva); }
+
+/* ---------- 6–7. Ajan sopiminen ja lomake ---------- */
+.booking__inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: clamp(4rem, 8vw, 7rem) var(--gutter);
+  display: grid; gap: clamp(3rem, 6vw, 6rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .booking__inner { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+}
+.booking h2 { font-size: var(--step-3); margin-bottom: 1.5rem; }
+
+.steps { list-style: none; margin: 0 0 2.5rem; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 1.75rem 3.25rem; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: -.15rem;
+  width: 2.25rem; height: 2.25rem; display: grid; place-items: center;
+  font: 500 1.25rem/1 var(--serif);
+  border: 1px solid var(--muste); border-radius: 50%;
+}
+.steps h3 { font-size: 1.35rem; font-weight: 500; margin-bottom: .35rem; }
+.steps p { margin: 0; color: var(--muste-2); }
+
+
+.booking__form {
+  background: #fffdf9;
+  border: 1px solid var(--viiva);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 3px;
+}
+.booking__form:focus { outline: none; }
+.booking__form h2 { margin-bottom: 1rem; }
+.form-intro { font-size: var(--step-1); line-height: 1.45; }
+.demo-note {
+  font-size: .9375rem; color: var(--muste-2);
+  padding: .6rem .8rem; background: var(--paperi);
+  border-left: 3px solid var(--viiva);
+  margin-bottom: 2rem;
+}
+
+.field { margin-bottom: 1.35rem; }
+.field label { display: block; font-weight: 700; margin-bottom: .4rem; }
+.optional { font-weight: 400; color: var(--muste-2); }
+.field input, .field select {
+  width: 100%; min-height: 3rem;
+  padding: .65rem .8rem;
+  font: inherit; color: var(--muste);
+  background: #fff;
+  border: 1px solid #8f857a; border-radius: 3px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.field select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muste) 50%), linear-gradient(135deg, var(--muste) 50%, transparent 50%);
+  background-position: calc(100% - 1.25rem) 55%, calc(100% - .9rem) 55%;
+  background-size: .35rem .35rem; background-repeat: no-repeat;
+  padding-right: 2.5rem;
+}
+.field input:focus-visible, .field select:focus-visible {
+  outline: 3px solid var(--koralli); outline-offset: 1px; border-color: var(--muste);
+}
+.field [aria-invalid="true"] { border-color: #a3201b; border-width: 2px; }
+.field__error { margin: .4rem 0 0; color: #a3201b; font-size: 1rem; font-weight: 700; }
+.field__hint { margin: .4rem 0 0; color: var(--muste-2); font-size: 1rem; }
+
+.form-status {
+  margin-top: 1.25rem; padding: 1rem 1.1rem;
+  border-radius: 3px; font-size: 1rem;
+}
+.form-status[data-kind="error"] { background: #fbeae6; color: #7d1813; }
+.form-status[data-kind="demo"] { background: var(--paperi); border-left: 3px solid var(--koralli); }
+.form-status p:last-child { margin-bottom: 0; }
+
+/* ---------- Alatunniste ---------- */
+.site-footer { background: var(--savu); color: var(--luu); }
+.site-footer a { color: var(--luu); }
+.site-footer a:hover { color: var(--hiillos); }
+.site-footer :focus-visible { outline-color: var(--hiillos); }
+.site-footer__inner {
+  max-width: var(--max); margin: 0 auto;
+  padding: 2.5rem var(--gutter);
+  display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; align-items: baseline;
+}
+.site-footer p { margin: 0; font-size: 1rem; }
+.site-footer__name { font-family: var(--serif); font-size: 1.2rem !important; }
+.site-footer__draft { color: var(--luu-2); margin-left: auto !important; }
+
+/* ---------- Liike ---------- */
+/* Sisältö näkyy aina ilman JavaScriptiä; .js lisää maltillisen ilmestymisen */
+.js .reveal { opacity: 0; transform: translateY(1rem); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+
+/* Sukupolvilinja vähennetyllä liikkeellä: viiva valmiiksi "palanut", nykyhetken piste hehkuu hillitysti */
+.lineage__line.is-static .lineage__fuse { opacity: 1; }
+.lineage__line.is-static li:last-child .lineage__dot {
+  background: #f0b25e;
+  box-shadow: 0 0 6px 2px rgb(255 196 110 / .7);
+}
